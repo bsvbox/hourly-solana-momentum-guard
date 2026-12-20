@@ -5,7 +5,7 @@
 import { BPS, runBars, type BarsState, type BuyInput, type OrderInput } from './vendor/makefun-bars.ts';
 
 const TOP_N = 3;
-const REBALANCE_EVERY = 6;
+const REBALANCE_EVERY = 12;
 const TRAILING_STOP = 0.07; // exit after a 7% fall from the peak close
 const MAX_SLIPPAGE_BPS = 300;
 
@@ -117,7 +117,7 @@ await runBars({
       .map(({ symbol }) => ({ symbol, sc: score(history.get(symbol)!, batch.seq) }))
       .filter((x): x is { symbol: string; sc: number } => x.sc !== null)
       .sort((a, b) => b.sc - a.sc);
-    const want = ranked.slice(0, TOP_N).filter((x) => x.sc > 0).map((x) => x.symbol);
+    const want = ranked.slice(0, TOP_N).filter((x) => x.sc > 0.02).map((x) => x.symbol);
     const sells: OrderInput[] = [...state.positions]
       .filter(([symbol]) => !want.includes(symbol))
       .map(([symbol, p]) => ({ side: 'sell' as const, symbol, qty: p.qty, max_slippage_bps: MAX_SLIPPAGE_BPS }));
